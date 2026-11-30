@@ -14,7 +14,11 @@ INSERT INTO Modifiers (ModifierId, ModifierType)
 VALUES ('MOD_ALL_CITIES_BUILD_QUEUE', 'MOD_ALL_CITIES_BUILD_QUEUE_TYPE');
 
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
-VALUES ('MOD_ALL_CITIES_BUILD_QUEUE', 'Amount', 1);
+VALUES
+    ('MOD_ALL_CITIES_BUILD_QUEUE', 'Amount', 1),
+    ('MOD_ALL_CITIES_BUILD_QUEUE', 'BuildQueue', 1),
+    ('MOD_ALL_CITIES_BUILD_QUEUE', 'Count', 1),
+    ('MOD_ALL_CITIES_BUILD_QUEUE', 'Value', 1);
 
 INSERT INTO GameModifiers (ModifierId)
 VALUES ('MOD_ALL_CITIES_BUILD_QUEUE');
