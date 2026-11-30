@@ -5,7 +5,7 @@ A small Civ VII mod that makes every founded settlement a city from the moment i
 ## What it changes
 
 1. **Every settlement gets a build queue**  
-   Adds a global modifier using `EFFECT_CITY_ADJUST_BUILD_QUEUE` with `Amount = 1`. The engine tracks build-queue status as a count where towns have 0 and cities have 1, so this makes newly founded settlements cities immediately without paying the town-upgrade cost.
+   Adds a gameplay script that listens for settlement/city events and calls `settlement.changeHasBuildQueue(1)` on any town. This is the same state change used by the normal “upgrade to city” process and by age transitions, but it happens automatically and costs no gold.
 
 2. **Age transitions no longer downgrade cities**  
    Overrides `scripts/age-transition-post-load.js` with a one-line change that disables the normal “revert non-capital cities to towns” step. This keeps all player-founded cities through every age transition without needing the Economic Golden Age legacy card.

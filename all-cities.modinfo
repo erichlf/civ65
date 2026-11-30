@@ -21,9 +21,9 @@
         <LoadOrder>100</LoadOrder>
       </Properties>
       <Actions>
-        <UpdateDatabase>
-          <Item>data/all-cities.sql</Item>
-        </UpdateDatabase>
+        <ScenarioScripts>
+          <Item>scripts/all-cities.js</Item>
+        </ScenarioScripts>
         <ImportFiles>
           <Item>scripts/age-transition-post-load.js</Item>
         </ImportFiles>
