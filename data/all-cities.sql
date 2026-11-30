@@ -1,21 +1,20 @@
 -- All Settlements Are Cities
 --
--- The engine marks a newly founded settlement as a town only when its founding
--- unit has UNIT_CLASS_CREATE_TOWN and does NOT also have UNIT_CLASS_CREATE_CITY.
--- Adding the city tag to every FoundCity unit gives it a normal build queue
--- immediately, while leaving the town tag intact for AI, transition, and
--- land-claim behavior.
+-- Give every settlement a build queue. The engine tracks this as a count:
+-- towns have 0, cities have 1. A global modifier adding +1 therefore turns
+-- every newly founded settlement into a city without paying the upgrade cost.
 
-INSERT OR IGNORE INTO TypeTags (Tag, Type)
-SELECT 'UNIT_CLASS_CREATE_CITY', t.Type
-FROM Types AS t
-WHERE t.Type IN (
-    'UNIT_FOUNDER',       -- initial capital
-    'UNIT_SETTLER',       -- standard settler
-    'UNIT_NAGARIKA',      -- Maurya
-    'UNIT_SOKEMAN',       -- Norman
-    'UNIT_ZAMINDAR',      -- Mughal
-    'UNIT_COLONIST',      -- Carthage
-    'UNIT_VIET_KIEU',     -- Dai Viet
-    'UNIT_DRUID'          -- Gaul
-);
+INSERT INTO Types (Type, Kind)
+VALUES ('MOD_ALL_CITIES_BUILD_QUEUE_TYPE', 'KIND_MODIFIER');
+
+INSERT INTO DynamicModifiers (ModifierType, CollectionType, EffectType)
+VALUES ('MOD_ALL_CITIES_BUILD_QUEUE_TYPE', 'COLLECTION_PLAYER_CITIES', 'EFFECT_CITY_ADJUST_BUILD_QUEUE');
+
+INSERT INTO Modifiers (ModifierId, ModifierType)
+VALUES ('MOD_ALL_CITIES_BUILD_QUEUE', 'MOD_ALL_CITIES_BUILD_QUEUE_TYPE');
+
+INSERT INTO ModifierArguments (ModifierId, Name, Value)
+VALUES ('MOD_ALL_CITIES_BUILD_QUEUE', 'Amount', 1);
+
+INSERT INTO GameModifiers (ModifierId)
+VALUES ('MOD_ALL_CITIES_BUILD_QUEUE');

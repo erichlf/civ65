@@ -4,10 +4,8 @@ A small Civ VII mod that makes every founded settlement a city from the moment i
 
 ## What it changes
 
-1. **Founding units found cities**  
-   Adds `UNIT_CLASS_CREATE_CITY` to every unit with `FoundCity="true"`. The game treats a settlement as a town only when the founding unit has `UNIT_CLASS_CREATE_TOWN` *without* `UNIT_CLASS_CREATE_CITY`, so adding the city tag gives the new settlement a normal build queue immediately. The town tag is left in place for AI, age-transition, and land-claim behavior.
-
-   Covered units: `UNIT_FOUNDER`, `UNIT_SETTLER`, `UNIT_NAGARIKA`, `UNIT_SOKEMAN`, `UNIT_ZAMINDAR`, `UNIT_COLONIST`, `UNIT_VIET_KIEU`, `UNIT_DRUID`.
+1. **Every settlement gets a build queue**  
+   Adds a global modifier using `EFFECT_CITY_ADJUST_BUILD_QUEUE` with `Amount = 1`. The engine tracks build-queue status as a count where towns have 0 and cities have 1, so this makes newly founded settlements cities immediately without paying the town-upgrade cost.
 
 2. **Age transitions no longer downgrade cities**  
    Overrides `scripts/age-transition-post-load.js` with a one-line change that disables the normal “revert non-capital cities to towns” step. This keeps all player-founded cities through every age transition without needing the Economic Golden Age legacy card.
