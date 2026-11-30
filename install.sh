@@ -2,7 +2,8 @@
 set -euo pipefail
 
 mod_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-dest="${CIV7_MODS_DIR:-$HOME/snap/steam/common/My Games/Sid Meier's Civilization VII/Mods}"
+default_dest="$HOME/snap/steam/common/My Games/Sid Meier's Civilization VII/Mods"
+dest="${CIV7_MODS_DIR:-$default_dest}"
 
 mkdir -p "$dest"
 rsync -a --delete \
