@@ -4,8 +4,8 @@ A small Civ VII mod that makes every founded settlement a city from the moment i
 
 ## What it changes
 
-1. **Every settlement gets a build queue**  
-   Adds a gameplay script that listens for settlement/city events and calls `settlement.changeHasBuildQueue(1)` on any town. This is the same state change used by the normal “upgrade to city” process and by age transitions, but it happens automatically and costs no gold.
+1. **Every settlement is promoted to a city**  
+   Adds a game-wide modifier using the game's own `EFFECT_PROMOTE_TOWN_TO_CITY`, the same effect the age-transition respawn logic uses. A UI/gameplay script also calls `changeHasBuildQueue(1)` as a safety net when settlements initialize or change government level, so newly founded settlements get a player-controlled build queue immediately and for free.
 
 2. **Age transitions no longer downgrade cities**  
    Overrides `scripts/age-transition-post-load.js` with a one-line change that disables the normal “revert non-capital cities to towns” step. This keeps all player-founded cities through every age transition without needing the Economic Golden Age legacy card.
