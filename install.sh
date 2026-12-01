@@ -2,8 +2,19 @@
 set -euo pipefail
 
 mod_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-mod_id="erichlf-all-cities"
 civ7_app_id="1295660"
+
+modinfo="$(find "$mod_dir" -maxdepth 1 -type f -name '*.modinfo' -print -quit)"
+if [ -z "$modinfo" ]; then
+  echo "error: no .modinfo file found in $mod_dir" >&2
+  exit 1
+fi
+
+mod_id="$(sed -n 's/.*<Mod[[:space:]][^>]*id="\([^"]*\)".*/\1/p' "$modinfo" | head -n 1)"
+if [ -z "$mod_id" ]; then
+  echo "error: could not read the mod id from $(basename "$modinfo")" >&2
+  exit 1
+fi
 
 # The game stores user data in "My Games/Sid Meier's Civilization VII" on
 # native Linux Steam. Snap and Flatpak wrap Steam in their own home
@@ -122,12 +133,10 @@ else
   dest="$user_dir/Mods"
 fi
 
+"$mod_dir/package.sh" >/dev/null
+
 mkdir -p "$dest"
-rsync -a --delete \
-  --exclude='.git' \
-  --exclude='.gitignore' \
-  --exclude='install.sh' \
-  "$mod_dir/" "$dest/$mod_id/"
+rsync -a --delete "$mod_dir/dist/$mod_id/" "$dest/$mod_id/"
 
 echo "Installed All Settlements Are Cities to:"
 echo "  $dest/$mod_id"
