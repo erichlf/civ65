@@ -6,6 +6,7 @@ Every settlement you found becomes a city immediately, with a build queue you co
 
 - **Found a settlement, get a city.** Newly founded settlements are promoted with the game's own `EFFECT_PROMOTE_TOWN_TO_CITY` effect, the same one the age-transition logic uses, with a UI script fallback that calls `changeHasBuildQueue(1)`.
 - **Cities stay cities.** The normal "revert non-capital cities to towns" step at age transitions is disabled, so your cities do not need the Economic Golden Age legacy card to survive into the next age.
+- **Any map, any starting age.** Works on standard and Earth maps, and from Antiquity, Exploration, or Modern starts.
 
 ## Notes
 

@@ -54,6 +54,7 @@ rsync -a --delete \
   --exclude='README.md' \
   --exclude='LICENSE' \
   --exclude='workshop' \
+  --exclude='tools' \
   "$repo_dir/" "$out_dir/"
 
 echo "Packaged $mod_id version $version for upload:"

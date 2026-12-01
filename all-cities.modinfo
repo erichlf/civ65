@@ -2,7 +2,7 @@
 <Mod id="erichlf-all-cities" version="1" xmlns="ModInfo">
   <Properties>
     <Name>All Settlements Are Cities</Name>
-    <Description>Founded settlements are cities from the start and remain cities through age transitions.</Description>
+    <Description>Founded settlements are cities from the start on any map and starting age, and remain cities through age transitions.</Description>
     <Authors>erichlf</Authors>
     <Package>Mod</Package>
     <AffectsSavedGames>1</AffectsSavedGames>

@@ -55,6 +55,22 @@ Workshop page assets live in `workshop/`:
 
 When updating, bump `version` in `all-cities.modinfo` to the next whole number (1 → 2 → 3) and upload to the same Workshop item. Do not change the mod `id`.
 
+## Compatibility
+
+- Works on every map, including the Earth maps. The vendored age-transition script is the current base-game file, so vanilla map and resource logic (including the Earth-specific resource placement) is untouched.
+- Works from any starting age. The database modifier applies at game setup, and the UI fallback promotes any remaining towns on load, at turn start, and when settlements or ages change.
+- No DLC required; only the `base-standard` module is referenced.
+
+## Refreshing the vendored script
+
+`scripts/age-transition-post-load.js` is a copy of the base-game script with one change: settlement regression at age transitions is disabled. After a game patch, refresh it from the installed game and re-apply that one change:
+
+```bash
+./tools/refresh-age-transition.sh
+```
+
+The script refuses to run if the guard line it patches no longer exists, so a patch cannot silently produce a wrong replacement.
+
 ## Notes and caveats
 
 - This affects newly founded settlements. Captured or traded towns are not converted.
@@ -62,7 +78,7 @@ When updating, bump `version` in `all-cities.modinfo` to the next whole number (
 - The normal city-count cap / soft cap still applies; this does not remove settlement limits.
 - Town-only mechanics (specializations and automatic Production-to-Gold conversion) no longer apply to settlements you found, because they are cities from the start.
 - Changing the JS override requires a full game restart, not just a reload.
-- The mod replaces `age-transition-post-load.js`. A game patch that changes that script can break the age-transition behaviour; update the mod after patches.
+- The mod replaces `age-transition-post-load.js`. A game patch that changes that script can break the age-transition behaviour; refresh it with `tools/refresh-age-transition.sh` and retest after patches.
 - To uninstall, delete the installed `erichlf-all-cities` folder from the `Mods` directory.
 
 ## License

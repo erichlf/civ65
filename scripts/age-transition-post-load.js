@@ -1,3 +1,13 @@
+// VENDORED BASE-GAME SCRIPT - only one change from the original.
+//
+// Source: Base/modules/base-standard/scripts/age-transition-post-load.js
+// Refresh after a game patch with: ./tools/refresh-age-transition.sh
+//
+// The only intended change is in regressCitiesToTowns(): settlement
+// regression is disabled so cities are not reverted to towns at age
+// transitions. Everything else, including the Earth-map resource
+// placement, is unchanged vanilla code.
+
 import { generateDiscoveries } from '../maps/discovery-generator.js';
 import { dumpResources } from '../maps/map-debug-helpers.js';
 import { g_PolarWaterRows } from '../maps/map-globals.js';
@@ -36,7 +46,6 @@ function generateTransition() {
   console.log(mapName);
   if (mapName == "LOC_MAP_EARTH_NAME") {
     addNewResourcesEarthHuge();
-    console.log("yeehaw I remembered Earth");
   } else {
     const aGeneratedResourceHashes = ResourceBuilder.getGeneratedMapResources();
     const removedResourcePlots = removeObsoleteResources(aGeneratedResourceHashes);
@@ -45,8 +54,9 @@ function generateTransition() {
   const iWidth = GameplayMap.getGridWidth();
   const iHeight = GameplayMap.getGridHeight();
   generateDiscoveries(iWidth, iHeight, [], g_PolarWaterRows);
-  for (let iPlayer = 0; iPlayer < g_numMajorPlayers; iPlayer++) {
-    if (!Players.get(iPlayer)?.isAlive) {
+  for (const iPlayer of Players.getWasEverAliveIds()) {
+    const player = Players.get(iPlayer);
+    if (player == null || !player.isAlive || player.isIndependent) {
       continue;
     }
     const regressedCities = regressCitiesToTowns(iPlayer);
@@ -56,12 +66,14 @@ function generateTransition() {
       positionArmyCommanders(iPlayer);
       positionFleetCommanders(iPlayer);
     }
-    capGold(iPlayer);
-    capInfluence(iPlayer);
-    generateDarkAgeCards(iPlayer);
-    generateDynamicVictoryCards(iPlayer);
-    generateRetainCityCards(iPlayer, regressedCities);
-    Players.AdvancedStart.get(iPlayer)?.dynamicCardsAddedComplete();
+    if (player.isMajor) {
+      capGold(iPlayer);
+      capInfluence(iPlayer);
+      generateDarkAgeCards(iPlayer);
+      generateDynamicVictoryCards(iPlayer);
+      generateRetainCityCards(iPlayer, regressedCities);
+      Players.AdvancedStart.get(iPlayer)?.dynamicCardsAddedComplete();
+    }
   }
 }
 function removeObsoleteResources(aGeneratedResourceHashes) {
@@ -403,7 +415,6 @@ function addNewResources(iRemovedResourcePlots, aGeneratedResourceHashes) {
 function addNewResourcesEarthHuge() {
   let xCoord = 0;
   let yCoord = 0;
-  let resourceToBePlaced = "";
   if (Game.age == Database.makeHash("AGE_EXPLORATION")) {
     console.log("Found Explo");
     stampResourceEarthHuge(69, 53, "RESOURCE_NITER");
@@ -1003,7 +1014,7 @@ function addNewResourcesEarthHuge() {
   }
 }
 function stampResourceEarthHuge(xCoord, yCoord, resourceToBePlaced) {
-  let evaluatedTile = MapCities.getDistrict(xCoord, yCoord);
+  const evaluatedTile = MapCities.getDistrict(xCoord, yCoord);
   if (evaluatedTile != null) {
     const district = Districts.get(evaluatedTile);
     if (district?.typeHash == DistrictTypes.RURAL) {
@@ -1017,7 +1028,9 @@ function stampResourceEarthHuge(xCoord, yCoord, resourceToBePlaced) {
       ResourceBuilder.setResourceType(xCoord, yCoord, resourceToBePlaced);
       console.log("Placed " + resourceToBePlaced + " at " + xCoord + ", " + yCoord);
     } else {
-      console.log("Failed to place " + resourceToBePlaced + "at" + xCoord + " " + yCoord + " due to DISTRICT: " + district?.typeName);
+      console.log(
+        "Failed to place " + resourceToBePlaced + "at" + xCoord + " " + yCoord + " due to DISTRICT: " + district?.typeName
+      );
     }
   } else {
     ResourceBuilder.setResourceType(xCoord, yCoord, ResourceTypes.NO_RESOURCE);
@@ -1088,7 +1101,7 @@ function positionUnits(iPlayer) {
 function positionArmyCommanders(iPlayer) {
   const LAND_DOMAIN_HASH = Database.makeHash("DOMAIN_LAND");
   const CORE_CLASS_MILITARY_HASH = Database.makeHash("CORE_CLASS_MILITARY");
-  const numDefensiveUnits = getNumDefenders();
+  const numDefensiveUnits = getNumDefenders(iPlayer);
   const player = Players.get(iPlayer);
   if (player != null) {
     let playerSettlements = player?.Cities?.getCityIds();
@@ -1344,10 +1357,15 @@ function createUnitFromShadowAtLocation(player, shadow, location) {
   }
   return null;
 }
-function getNumDefenders() {
+function getNumDefenders(iPlayer) {
   const definition = GameInfo.Ages.lookup(Game.age);
   if (definition != null) {
-    return definition.NumDefenders;
+    let defenders = definition.NumDefenders;
+    const player = Players.get(iPlayer);
+    if (player != null && player.isMinor) {
+      defenders = Math.floor(defenders / 2);
+    }
+    return defenders;
   }
   return 0;
 }
