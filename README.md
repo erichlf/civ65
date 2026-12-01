@@ -18,10 +18,16 @@ From this directory:
 ./install.sh
 ```
 
-The script copies the mod into:
+The script looks for the game's user-data folder in the usual native, Snap, Flatpak, and Proton/Wine Steam locations, picks the most recently used one, and copies the mod into its `Mods` folder. It prints the detected path, for example:
 
 ```
 ~/snap/steam/common/My Games/Sid Meier's Civilization VII/Mods/erichlf-all-cities
+```
+
+To install somewhere else, point it at a `Mods` folder explicitly:
+
+```bash
+CIV7_MODS_DIR="/path/to/Mods" ./install.sh
 ```
 
 Then start Civ VII, open **Mods** from the main menu, enable **All Settlements Are Cities**, and start a new game. A game restart is required after enabling any mod.
