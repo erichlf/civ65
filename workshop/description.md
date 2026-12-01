@@ -28,6 +28,6 @@ The mod replaces `age-transition-post-load.js` with the current base-game script
 
 ## Source
 
-https://github.com/erichlf/civ7-all-cities
+https://github.com/erichlf/civ65
 
 Not affiliated with Firaxis or 2K. Civilization VII mods are created by the community and are not officially supported.
