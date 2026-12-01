@@ -1,9 +1,9 @@
-// All Settlements Are Cities
+// Civ 6.5 - no towns
 //
-// Database modifiers are the primary fix (data/all-cities.sql uses the game's
-// own EFFECT_PROMOTE_TOWN_TO_CITY).  This script is a safety net: it also
-// calls the same gameplay state change that age transitions use when a town
-// needs to become a city.
+// Database modifiers are the primary fix (data/civ65.sql uses the game's own
+// EFFECT_PROMOTE_TOWN_TO_CITY). This script is a safety net: it also calls the
+// same gameplay state change that age transitions use when a town needs to
+// become a city, so every town owned by any player becomes a city.
 
 const ALL_CITIES_EVENTS = [
   "CityInitialized",
@@ -48,13 +48,13 @@ function allCitiesPromoteTowns(reason) {
           settlement.changeHasBuildQueue(1);
           promoted += 1;
           console.log(
-            `All Settlements Are Cities: promoted ${settlement.name ?? cityId} to a city (${reason}).`
+            `Civ 6.5: promoted ${settlement.name ?? cityId} to a city (${reason}).`
           );
         }
       }
     }
   } catch (error) {
-    console.error("All Settlements Are Cities: promotion failed.", error);
+    console.error("Civ 6.5: promotion failed.", error);
   }
 
   return promoted;
@@ -69,4 +69,4 @@ if (typeof setInterval === "function") {
 }
 
 allCitiesPromoteTowns("initial load");
-console.log("All Settlements Are Cities: script loaded.");
+console.log("Civ 6.5: script loaded.");

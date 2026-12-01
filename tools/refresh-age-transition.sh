@@ -32,27 +32,43 @@ src="$game_dir/$script_rel"
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
 
-count="$(grep -c 'if (!settlement.isCapital && !settlement.isTown) {' "$src" || true)"
-if [ "$count" -ne 1 ]; then
-  echo "error: expected one town-regression guard in $(basename "$src"), found $count" >&2
-  echo "The base script changed; update tools/refresh-age-transition.sh." >&2
-  exit 1
-fi
+require_once() {
+  local pattern="$1" label="$2" count
+  count="$(grep -cF "$pattern" "$src" || true)"
+  if [ "$count" -ne 1 ]; then
+    echo "error: expected one $label in $(basename "$src"), found $count" >&2
+    echo "The base script changed; update tools/refresh-age-transition.sh." >&2
+    exit 1
+  fi
+}
+
+require_once 'if (!settlement.isCapital && !settlement.isTown) {' 'town-regression guard'
+require_once 'function capGold(iPlayer) {' 'capGold() definition'
+require_once 'function capInfluence(iPlayer) {' 'capInfluence() definition'
 
 {
   cat <<'EOF'
-// VENDORED BASE-GAME SCRIPT - only one change from the original.
+// VENDORED BASE-GAME SCRIPT - three changes from the original.
 //
 // Source: Base/modules/base-standard/scripts/age-transition-post-load.js
 // Refresh after a game patch with: ./tools/refresh-age-transition.sh
 //
-// The only intended change is in regressCitiesToTowns(): settlement
-// regression is disabled so cities are not reverted to towns at age
-// transitions. Everything else, including the Earth-map resource
-// placement, is unchanged vanilla code.
+// Intended changes, all in this file:
+//   1. regressCitiesToTowns(): cities are not reverted to towns at age
+//      transitions.
+//   2. capGold(): the treasury is not clamped at age transitions, so gold
+//      carries over like a continuous campaign.
+//   3. capInfluence(): influence is not clamped at age transitions.
+//
+// Everything else, including the Earth-map resource placement, is unchanged
+// vanilla code.
 
 EOF
-  sed 's/if (!settlement.isCapital && !settlement.isTown) {/if (false \&\& !settlement.isCapital \&\& !settlement.isTown) {/' "$src"
+  sed \
+    -e 's/if (!settlement.isCapital && !settlement.isTown) {/if (false \&\& !settlement.isCapital \&\& !settlement.isTown) {/' \
+    -e 's|function capGold(iPlayer) {|function capGold(iPlayer) {\n  return; // Civ 6.5: keep the treasury instead of clamping it at age transitions.|' \
+    -e 's|function capInfluence(iPlayer) {|function capInfluence(iPlayer) {\n  return; // Civ 6.5: keep influence instead of clamping it at age transitions.|' \
+    "$src"
 } > "$tmp"
 
 mv "$tmp" "$dest"

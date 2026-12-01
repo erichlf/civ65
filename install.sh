@@ -133,10 +133,22 @@ else
   dest="$user_dir/Mods"
 fi
 
+mod_name="$(sed -n 's:.*<Name>\(.*\)</Name>.*:\1:p' "$modinfo" | head -n 1)"
+mod_name="${mod_name:-$mod_id}"
+
 "$mod_dir/package.sh" >/dev/null
 
 mkdir -p "$dest"
+
+# The mod used to ship as "erichlf-all-cities". Remove that folder so the game
+# does not list two copies of the same mod after the rename.
+legacy_dir="$dest/erichlf-all-cities"
+if [ "$mod_id" != "erichlf-all-cities" ] && [ -d "$legacy_dir" ]; then
+  rm -rf "$legacy_dir"
+  echo "Removed the old erichlf-all-cities install."
+fi
+
 rsync -a --delete "$mod_dir/dist/$mod_id/" "$dest/$mod_id/"
 
-echo "Installed All Settlements Are Cities to:"
+echo "Installed $mod_name to:"
 echo "  $dest/$mod_id"

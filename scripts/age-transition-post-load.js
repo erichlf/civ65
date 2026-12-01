@@ -1,12 +1,17 @@
-// VENDORED BASE-GAME SCRIPT - only one change from the original.
+// VENDORED BASE-GAME SCRIPT - three changes from the original.
 //
 // Source: Base/modules/base-standard/scripts/age-transition-post-load.js
 // Refresh after a game patch with: ./tools/refresh-age-transition.sh
 //
-// The only intended change is in regressCitiesToTowns(): settlement
-// regression is disabled so cities are not reverted to towns at age
-// transitions. Everything else, including the Earth-map resource
-// placement, is unchanged vanilla code.
+// Intended changes, all in this file:
+//   1. regressCitiesToTowns(): cities are not reverted to towns at age
+//      transitions.
+//   2. capGold(): the treasury is not clamped at age transitions, so gold
+//      carries over like a continuous campaign.
+//   3. capInfluence(): influence is not clamped at age transitions.
+//
+// Everything else, including the Earth-map resource placement, is unchanged
+// vanilla code.
 
 import { generateDiscoveries } from '../maps/discovery-generator.js';
 import { dumpResources } from '../maps/map-debug-helpers.js';
@@ -1370,6 +1375,7 @@ function getNumDefenders(iPlayer) {
   return 0;
 }
 function capGold(iPlayer) {
+  return; // Civ 6.5: keep the treasury instead of clamping it at age transitions.
   const player = Players.get(iPlayer);
   let defaultGold = Game.EconomicRules.adjustForGameSpeed(3e3);
   if (g_continuityMode) {
@@ -1388,6 +1394,7 @@ function capGold(iPlayer) {
   }
 }
 function capInfluence(iPlayer) {
+  return; // Civ 6.5: keep influence instead of clamping it at age transitions.
   const player = Players.get(iPlayer);
   let defaultInfluence = Game.EconomicRules.adjustForGameSpeed(500);
   if (g_continuityMode) {

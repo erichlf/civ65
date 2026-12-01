@@ -1,4 +1,4 @@
--- All Settlements Are Cities
+-- Civ 6.5 - every settlement is a city
 --
 -- Civ VII already has an effect that promotes a town to a city:
 -- EFFECT_PROMOTE_TOWN_TO_CITY.  It is used by the age-transition respawn
