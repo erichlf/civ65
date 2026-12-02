@@ -1,22 +1,24 @@
 # Civ 6.5
 
-A Civ VII mod that removes the parts that feel least like classic Civ: there are no towns, and you can turn off age transitions entirely. Works on any map and from any starting age.
+A Civ VII mod that keeps the normal Antiquity → Exploration → Modern campaign but removes the parts that feel least like classic Civ: there are no towns, and age transitions no longer demote your cities or clamp your gold and influence. Works on any map and from any starting age.
+
+Age transitions are **on by default**. If you would rather play a single continuous age, the mod also adds an optional **No Age Transitions** switch under Advanced Setup.
 
 ## What it changes
 
 1. **Every settlement is a city.**
    A game-wide modifier applies the game's own `EFFECT_PROMOTE_TOWN_TO_CITY`, and a UI script calls `changeHasBuildQueue(1)` as a safety net. Every town owned by any player — founded, captured, or traded — becomes a city with a player-controlled build queue.
 
-2. **Softer age transitions.**
-   The vendored `age-transition-post-load.js` disables three resets:
+2. **Age transitions still happen, with softer resets.**
+   Your civilization still advances from Antiquity to Exploration to Modern. The vendored `age-transition-post-load.js` only disables three resets:
    - non-capital cities are no longer reverted to towns,
    - your treasury is no longer clamped at the transition,
    - your influence is no longer clamped at the transition.
 
-3. **A No Age Transitions switch.**
-   Civ VII already has a single-age mode, but it is defined as a multiplayer-only option and is hidden in single-player setup. The mod exposes it under **Advanced Setup** so you can play one continuous age. It is **off by default**; turn it on when you want it. The toggle's in-game label is **No Age Transitions**.
+3. **Optional: a No Age Transitions switch.**
+   Civ VII already has a single-age mode, but it is defined as a multiplayer-only option and is hidden in single-player setup. The mod exposes it under **Advanced Setup** so you can play one continuous age instead. It is **off by default**, so a normal campaign still transitions between ages; turn it on only when you want a single age. The toggle's in-game label is **No Age Transitions**.
 
-Combined with the game's native **Continuity** age-transition setting (and, on Update 1.4+, the option to lead one civilization across every age), this gets a normal campaign close to a Civ VI-style continuous run without losing Exploration or Modern content.
+**Continuity** is already the default for **Age Transition Impact**, so a normal campaign keeps most of your empire while still moving through all three ages. At each transition you can also choose a new civilization or stay as your current one; this mod does not force either choice.
 
 ## Install locally
 
@@ -88,7 +90,7 @@ The script refuses to run if any of the lines it patches no longer exists, so a 
 ## Notes and caveats
 
 - **No towns at all.** The UI sweep promotes every town owned by every player, including AI players and captured or traded settlements. That is intentional for a no-towns game, but it does change AI behaviour too.
-- **No Age Transitions is a single age.** With it enabled you stay in your starting age; you will not see Exploration or Modern content. Leave it off to play the full game with softer transitions.
+- **No Age Transitions is a single age, and it is optional.** Leave it off (the default) to play the full Antiquity → Exploration → Modern game with softer transitions. Turn it on only if you want to stay in your starting age; you will not see Exploration or Modern content.
 - The normal settlement cap and its soft penalties still apply; this does not remove settlement limits.
 - Town-only mechanics (specializations and automatic Production-to-Gold conversion) do not apply, because there are no towns.
 - Existing saves can be loaded, but the mod is designed for new games.
