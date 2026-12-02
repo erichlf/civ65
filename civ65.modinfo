@@ -2,7 +2,7 @@
 <Mod id="erichlf-civ65" version="1" xmlns="ModInfo">
   <Properties>
     <Name>Civ 6.5</Name>
-    <Description>Every founded settlement is a city. Your civilization still advances through all ages, with softer transition resets. An optional No Age Transitions switch is off by default. Works on any map and starting age.</Description>
+    <Description>Every founded settlement is a city. Your civilization still advances through all ages, with Continuity as the default and softer transition resets. An optional No Age Transitions switch is off by default. Works on any map and starting age.</Description>
     <Authors>Erich L Foster</Authors>
     <Package>Mod</Package>
     <AffectsSavedGames>1</AffectsSavedGames>
@@ -22,7 +22,7 @@
       </Properties>
       <Actions>
         <UpdateDatabase>
-          <Item>data/setup-single-age.sql</Item>
+          <Item>data/setup-defaults.sql</Item>
         </UpdateDatabase>
       </Actions>
     </ActionGroup>

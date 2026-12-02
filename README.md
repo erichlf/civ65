@@ -9,8 +9,8 @@ Age transitions are **on by default**. If you would rather play a single continu
 1. **Every settlement is a city.**
    A game-wide modifier applies the game's own `EFFECT_PROMOTE_TOWN_TO_CITY`, and a UI script calls `changeHasBuildQueue(1)` as a safety net. Every town owned by any player — founded, captured, or traded — becomes a city with a player-controlled build queue.
 
-2. **Age transitions still happen, with softer resets.**
-   Your civilization still advances from Antiquity to Exploration to Modern. The vendored `age-transition-post-load.js` only disables three resets:
+2. **Age transitions keep most of your empire.**
+   Your civilization still advances from Antiquity to Exploration to Modern, and the mod defaults **Age Transition Impact** to **Continuity**. The vendored `age-transition-post-load.js` then disables three remaining resets:
    - non-capital cities are no longer reverted to towns,
    - your treasury is no longer clamped at the transition,
    - your influence is no longer clamped at the transition.
@@ -18,7 +18,7 @@ Age transitions are **on by default**. If you would rather play a single continu
 3. **Optional: a No Age Transitions switch.**
    Civ VII already has a single-age mode, but it is defined as a multiplayer-only option and is hidden in single-player setup. The mod exposes it under **Advanced Setup** so you can play one continuous age instead. It is **off by default**, so a normal campaign still transitions between ages; turn it on only when you want a single age. The toggle's in-game label is **No Age Transitions**.
 
-**Continuity** is already the default for **Age Transition Impact**, so a normal campaign keeps most of your empire while still moving through all three ages. At each transition you can also choose a new civilization or stay as your current one; this mod does not force either choice.
+Continuity is the mod's default, but you can still choose **Regroup** in Advanced Setup if you want the harsher base-game reset. At each transition you can also choose a new civilization or stay as your current one; this mod does not force either choice.
 
 ## Install locally
 

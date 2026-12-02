@@ -2,15 +2,15 @@
 
 Civ VII with the bits that feel least like classic Civ removed: there are no towns, and age transitions no longer demote your cities or clamp your gold and influence. Your civilization still moves from Antiquity to Exploration to Modern.
 
-Works on any map and from any starting age. Age transitions are on by default; a **No Age Transitions** switch is there if you want a single continuous age instead.
+Works on any map and from any starting age. Age transitions are on by default and **Age Transition Impact** defaults to **Continuity**; a **No Age Transitions** switch is there if you want a single continuous age instead.
 
 ## What it does
 
 - **No towns.** Every settlement owned by every player becomes a city with a player-controlled build queue — founded, captured, or traded.
-- **Age transitions still happen, with softer resets.** You still advance from Antiquity to Exploration to Modern. Cities do not revert to towns, and your gold and influence are no longer clamped when the age changes.
+- **Age transitions keep your empire.** You still advance from Antiquity to Exploration to Modern, and **Age Transition Impact** defaults to **Continuity**. Cities do not revert to towns, and your gold and influence are no longer clamped when the age changes. You can still pick **Regroup** if you want the harsher base-game reset.
 - **Optional No Age Transitions switch.** Civ VII has a single-age mode, but it is multiplayer-only and hidden in single-player setup. This mod exposes it under **Advanced Setup**, so you can choose to play one continuous age. It is off by default, so normal campaigns are unaffected.
 
-For a classic-Civ-style run that still sees every age: leave **No Age Transitions** off, keep **Age Transition Impact** on **Continuity** (the default), and choose at each transition whether to take a new civilization or stay as your current one. The mod does not force either choice.
+For a classic-Civ-style run that still sees every age: leave **No Age Transitions** off and keep **Age Transition Impact** on **Continuity** (the default). At each transition, choose whether to take a new civilization or stay as your current one. The mod does not force either choice.
 
 ## Notes
 
