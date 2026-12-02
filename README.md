@@ -59,7 +59,13 @@ That folder is what you point the **Workshop Uploader** from the Civilization VI
 Workshop page assets live in `workshop/`:
 
 - `description.md` — copy for the Workshop page
-- `preview.png` — 512×512 placeholder thumbnail; replace it with your own art before publishing
+- `preview.png` — 512×512 Workshop thumbnail, drawn by `tools/make-preview.py` from the game's own Skema Pro Livro and Core Sansar fonts:
+
+  ```bash
+  python3 tools/make-preview.py
+  ```
+
+  It needs Pillow and numpy; set `CIV7_GAME_DIR` if the game folder is not detected automatically.
 
 When updating, bump `version` in `civ65.modinfo` to the next whole number (1 → 2 → 3) and upload to the same Workshop item. Do not change the mod `id`.
 

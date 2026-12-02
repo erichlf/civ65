@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Render workshop/preview.png: a Civ VII-style logo lockup reading
-"SID MEIER'S / CIVILIZATION / VI.5".
+"""Render workshop/preview.png: a pastiche of the Civ VII "hotfix" splash.
+
+The wordmark "SID MEIER'S / CIVILIZATION" sits above a flat gold-outlined
+plaque holding "VI.5" where the splash shows HOTFIX. The background is an
+original dark, clouded field rather than any game artwork.
 
 Run from the repo root:  python3 tools/make-preview.py
-Requires Pillow and numpy. The typeface is the game's own Skema Pro Livro,
-copied from the Civ VII install; pass CIV7_GAME_DIR to override detection.
+Requires Pillow and numpy. The typefaces are the game's own Skema Pro Livro
+and Core Sansar, copied from the Civ VII install; pass CIV7_GAME_DIR to
+override detection.
 """
 
 import os
@@ -19,6 +23,9 @@ S = OUT * SS
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 FONT_REL = "Base/modules/core/fonts"
+
+GOLD = (228, 187, 60)  # sampled from the splash's plaque outline
+INK = (15, 16, 18)
 
 CANDIDATES = [
     os.environ.get("CIV7_GAME_DIR", ""),
@@ -43,41 +50,83 @@ def find_fonts():
             continue
         folder = pathlib.Path(candidate) / FONT_REL
         medium = folder / "skemaprolivro-medium.otf"
-        light = folder / "skemaprolivro-light.otf"
-        if medium.is_file() and light.is_file():
-            return medium, light
+        sans = folder / "coresansar65.otf"
+        if medium.is_file():
+            # The splash's plaque lettering is a bold sans, unlike the serif
+            # wordmark above it, so mirror that split.
+            return medium, sans if sans.is_file() else medium
     raise SystemExit(
         "error: cannot find the Civ VII fonts. Set CIV7_GAME_DIR to the game folder."
     )
 
 
-MEDIUM, LIGHT = find_fonts()
+MEDIUM, DISPLAY = find_fonts()
+
+
+def value_noise(rng, cells):
+    """Smooth, tile-free value noise sampled up to the supersampled canvas."""
+    grid = rng.random((cells, cells), dtype=np.float32)
+    small = Image.fromarray((grid * 255).astype(np.uint8), "L")
+    return np.asarray(small.resize((S, S), Image.BICUBIC), np.float32) / 255.0
 
 
 def background():
     y, x = np.mgrid[0:S, 0:S].astype(np.float32)
-    dx = (x - S / 2) / (S / 2)
-    dy = (y - S / 2) / (S / 2)
-    r = np.clip(np.sqrt(dx * dx + dy * dy) / 1.15, 0, 1)
-    t = (r * r * (3 - 2 * r))[..., None]
+    nx = x / (S - 1)
+    ny = y / (S - 1)
 
-    centre = np.array([27, 41, 65], np.float32)
-    edge = np.array([6, 9, 16], np.float32)
-    bg = centre * (1 - t) + edge * t
+    bg = np.empty((S, S, 3), np.float32)
+    bg[:] = INK
 
-    # Warm light behind the wordmark.
-    glow = np.exp(
-        -(
-            ((x - S / 2) / (S * 0.44)) ** 2
-            + ((y - S * 0.46) / (S * 0.34)) ** 2
-        )
-        * 2.0
+    # Warm light pooling behind the wordmark and plaque.
+    warm = np.exp(
+        -(((nx - 0.5) / 0.46) ** 2 + ((ny - 0.36) / 0.34) ** 2) * 1.55
     )
-    bg += np.array([72, 53, 22], np.float32) * glow[..., None] * 0.55
+    bg += np.array([78, 54, 23], np.float32) * warm[..., None] * 0.62
 
-    # Fine grain so the flat gradient does not band.
-    rng = np.random.default_rng(7)
-    bg += rng.normal(0, 2.2, bg.shape).astype(np.float32)
+    # Cool edge light in the top-left corner, like the splash's sky.
+    cool = np.exp(
+        -(((nx - 0.02) / 0.34) ** 2 + ((ny - 0.01) / 0.30) ** 2) * 1.9
+    )
+    bg += np.array([38, 64, 100], np.float32) * cool[..., None] * 0.50
+
+    # Blurred parchment and gold washes at the edges, mirroring the way the
+    # splash keeps its colour at the periphery and its darkness in the middle.
+    parchment = np.exp(
+        -(((nx + 0.04) / 0.28) ** 2 + ((ny - 0.60) / 0.44) ** 2) * 2.0
+    )
+    bg += np.array([64, 57, 45], np.float32) * parchment[..., None] * 0.42
+
+    gold_wash = np.exp(
+        -(((nx - 1.02) / 0.30) ** 2 + ((ny - 0.52) / 0.46) ** 2) * 1.8
+    )
+    bg += np.array([92, 72, 36], np.float32) * gold_wash[..., None] * 0.50
+
+    # Faint warm bounce in the lower-right corner.
+    bounce = np.exp(
+        -(((nx - 0.96) / 0.30) ** 2 + ((ny - 0.92) / 0.32) ** 2) * 2.2
+    )
+    bg += np.array([52, 42, 24], np.float32) * bounce[..., None] * 0.40
+
+    # Broad, low-contrast cloud structure.
+    rng = np.random.default_rng(11)
+    n = (
+        0.52 * value_noise(rng, 3)
+        + 0.26 * value_noise(rng, 6)
+        + 0.14 * value_noise(rng, 12)
+        + 0.08 * value_noise(rng, 24)
+    )
+    n = (n - n.mean()) / (n.std() + 1e-6)
+    bg *= (1.0 + 0.070 * n)[..., None]
+
+    # Vignette.
+    dx = (nx - 0.5) * 2.0
+    dy = (ny - 0.5) * 2.0
+    r = np.sqrt(dx * dx + dy * dy) / 1.34
+    bg *= (1.0 - 0.48 * np.clip(r, 0, 1) ** 1.7)[..., None]
+
+    # Fine grain so the gradient does not band.
+    bg += rng.normal(0, 1.7, bg.shape).astype(np.float32)
 
     return Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8), "RGB").convert(
         "RGBA"
@@ -164,77 +213,97 @@ def stamp(canvas, layer, centre, glow=0, glow_colour=(198, 146, 56), shadow=0):
     canvas.alpha_composite(layer, (x, y))
 
 
+def plaque(canvas, box):
+    """Flat gold outline on a near-black plate, like the splash's nameplate."""
+    x0, y0, x1, y1 = (int(v * SS) for v in box)
+
+    shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rectangle(
+        [x0 - 7 * SS, y0 - 6 * SS, x1 + 7 * SS, y1 + 9 * SS],
+        fill=(0, 0, 0, 150),
+    )
+    canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(6 * SS)))
+
+    plate = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(plate).rectangle([x0, y0, x1, y1], fill=(17, 18, 19, 255))
+    canvas.alpha_composite(plate)
+
+    border = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(border).rectangle(
+        [x0, y0, x1, y1], outline=GOLD + (255,), width=max(1, int(2.5 * SS))
+    )
+    canvas.alpha_composite(border)
+
+
 def main():
     canvas = background()
 
-    cream_stops = [
-        (0.00, (253, 248, 232)),
-        (0.30, (240, 221, 176)),
-        (0.62, (205, 168, 104)),
-        (0.86, (146, 104, 48)),
-        (1.00, (109, 72, 28)),
-    ]
-    gold_stops = [
-        (0.00, (255, 247, 209)),
-        (0.26, (245, 214, 136)),
-        (0.55, (214, 165, 74)),
-        (0.80, (158, 106, 36)),
-        (1.00, (95, 60, 18)),
-    ]
-    deep_outline = (28, 19, 9)
-
     # SID MEIER'S
-    small = ImageFont.truetype(str(LIGHT), int(16.5 * SS))
-    mask = text_mask("SID MEIER'S", small, tracking=int(6 * SS))
+    small = ImageFont.truetype(str(MEDIUM), int(17 * SS))
+    mask = text_mask("SID MEIER'S", small, tracking=int(5 * SS))
     layer = metal(
         mask,
-        [(0.0, (242, 222, 180)), (1.0, (190, 160, 110))],
-        bevel=int(1.2 * SS),
-        highlight=(255, 248, 222),
-        shade=(62, 42, 16),
-        outline=(20, 14, 7),
-        outline_alpha=120,
-        outline_width=int(0.45 * SS),
+        [(0.0, (250, 240, 214)), (1.0, (210, 186, 140))],
+        bevel=int(1.1 * SS),
+        highlight=(255, 253, 240),
+        shade=(52, 36, 14),
+        outline=(18, 13, 7),
+        outline_alpha=100,
+        outline_width=int(0.40 * SS),
     )
-    stamp(canvas, layer, (S / 2, 0.225 * S), shadow=int(1.5 * SS))
+    stamp(
+        canvas,
+        layer,
+        (S / 2, 0.180 * S),
+        glow=int(1.5 * SS),
+        shadow=int(1.4 * SS),
+    )
 
     # CIVILIZATION
-    civ = ImageFont.truetype(str(MEDIUM), int(62 * SS))
+    civ = ImageFont.truetype(str(MEDIUM), int(54 * SS))
     mask = text_mask("CIVILIZATION", civ)
     layer = metal(
         mask,
-        cream_stops,
-        bevel=int(3.4 * SS),
+        [
+            (0.00, (250, 244, 226)),
+            (0.28, (238, 222, 184)),
+            (0.60, (208, 178, 120)),
+            (0.85, (160, 122, 64)),
+            (1.00, (112, 78, 32)),
+        ],
+        bevel=int(3.0 * SS),
         highlight=(255, 248, 224),
-        shade=(55, 36, 12),
-        outline=deep_outline,
+        shade=(52, 34, 11),
+        outline=(22, 15, 8),
     )
     stamp(
         canvas,
         layer,
-        (S / 2, 0.345 * S),
-        glow=int(5 * SS),
-        shadow=int(4 * SS),
+        (S / 2, 0.250 * S),
+        glow=int(3.5 * SS),
+        shadow=int(3.0 * SS),
     )
 
-    # VI.5
-    vi = ImageFont.truetype(str(MEDIUM), int(214 * SS))
-    mask = text_mask("VI.5", vi, tracking=int(2 * SS))
+    # Gold nameplate with VI.5 where the splash puts HOTFIX.
+    plaque(canvas, (36, 212, 476, 316))
+
+    vi = ImageFont.truetype(str(DISPLAY), int(88 * SS))
+    mask = text_mask("VI.5", vi, tracking=int(3.0 * SS))
     layer = metal(
         mask,
-        gold_stops,
-        bevel=int(6 * SS),
-        highlight=(255, 250, 226),
-        shade=(48, 30, 8),
-        outline=deep_outline,
+        [
+            (0.00, (255, 253, 247)),
+            (0.35, (245, 241, 232)),
+            (0.72, (214, 207, 193)),
+            (1.00, (160, 150, 132)),
+        ],
+        bevel=int(3.0 * SS),
+        highlight=(255, 255, 250),
+        shade=(58, 52, 42),
+        outline=(24, 20, 14),
+        outline_alpha=225,
     )
-    stamp(
-        canvas,
-        layer,
-        (S / 2, 0.615 * S),
-        glow=int(11 * SS),
-        shadow=int(8 * SS),
-    )
+    stamp(canvas, layer, (S / 2, 0.515 * S), shadow=int(2.2 * SS))
 
     canvas = canvas.convert("RGB").resize((OUT, OUT), Image.LANCZOS)
     target = REPO / "workshop" / "preview.png"
